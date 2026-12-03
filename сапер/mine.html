@@ -11,14 +11,80 @@
   </main>
 
   <script>
+
+    
     const field = document.getElementById('field') // <-- do not forget its a link
+    const board = []
+
+    // Состояния полей
+    // 1. Открыто или нет
+    // 2. Бобма
+    // 3. Сколько Рядом
+    // 4. Флаг 
     for (let i = 0; i < 12; i++){
+      board[i] = []
         for (let j = 0; j < 12; j++){
-        const new_cell = document.createElement('div');
-        new_cell.classList.add('cell')
-        field.append(new_cell)
+
+          //СОздать объект, потом свзать его с сылкой и добавитть в массив
+          const Cell_ob = {
+            isOpen: true,
+            isBomb: false,
+            close_Bomb: 0,
+            isFlag: false
+          };
+
+          const new_cell = document.createElement('div');
+          new_cell.classList.add('cell');
+
+          Cell_ob.el = new_cell;
+          board[i][j] = Cell_ob;
+
+          field.append(new_cell);
         }
+    } 
+
+    //Опрелеление мин
+    const mine_coords = [];
+    const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+    // const count_mine = mine_coords.length;
+    const N = 22; // количество мин на поле
+
+    while (mine_coords.length < N) {
+      const x = line[Math.floor(Math.random() * line.length)];
+      const y = line[Math.floor(Math.random() * line.length)];
+
+      // Проверяем, что такой пары ещё нет в массиве
+      const isDuplicate = mine_coords.some(
+          ([mx, my]) => mx === x && my === y
+      );
+
+      if (!isDuplicate) {
+          mine_coords.push([x, y]);
+      }
     }
+    // Помещение бомб на экран 
+    for (const [x, y] of mine_coords) {
+      const cell = board[x][y];
+      cell.isBomb = true;
+      cell.el.style.backgroundColor = 'rgb(200, 200, 200)';
+      cell.el.textContent = '💣';
+    }
+
+    // board[0][0].el.style.backgroundColor = 'red';
+
+
+
+    // Лучший результат с точки зрения оптимизации получилось добиться 
+    //    сбр мнений о причинах задежки, проверка решений при небольших измеений
+    //    проблоблема может быть в динамическом sql запросе  который при большом количестве запросов может ложить сервер 
+    //    кэщирование в многопоточном  режиме 
+    //    БД и КЭШ
+    //      утечка памяти
+    // Общий прядок оптимизации приложния
+    //    
+    //    
+
+
   </script>
 </body>
 </html>
