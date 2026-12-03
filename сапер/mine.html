@@ -36,6 +36,7 @@
       board[x][y].close_Bomb = count;
   }
     
+    let isFirstClick = true;
     const field = document.getElementById('field') // <-- do not forget its a link
     const board = []
 
@@ -63,49 +64,66 @@
           board[i][j] = Cell_ob;
 
           field.append(new_cell);
+
+          new_cell.dataset.row = i;
+          new_cell.dataset.col = j;
         }
     } 
 
-    //Опрелеление мин
-    const mine_coords = [];
-    const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-    // const count_mine = mine_coords.length;
-    const N = 22; // количество мин на поле
-
-    while (mine_coords.length < N) {
-      const x = line[Math.floor(Math.random() * line.length)];
-      const y = line[Math.floor(Math.random() * line.length)];
-
-      // Проверяем, что такой пары ещё нет в массиве
-      const isDuplicate = mine_coords.some(
-          ([mx, my]) => mx === x && my === y
-      );
-
-      if (!isDuplicate) {
-          mine_coords.push([x, y]);
-      }
-    }
-    // Помещение бомб на экран 
-    for (const [x, y] of mine_coords) {
-      const cell = board[x][y];
-      cell.isBomb = true;
-      cell.el.style.backgroundColor = 'rgb(209, 209, 209)';
-      cell.el.textContent = '💣';
-    }
+    field.addEventListener('click', function(event) {
+      let row = event.target.dataset.row;
+      let col = event.target.dataset.col;
+      row = parseInt(row);
+      col = parseInt(col);
+      board[row][col].isOpen = true;
+      // console.log(`Клик на клетку: строка ${row}, столбец ${col}`);
     
-    //Задаем цифры
-    for (let i = 0; i < 12; i++){
-        for (let j = 0; j < 12; j++){
-          count_close_bombs(i, j);
 
-          const cell = board[i][j];
-          if (!cell.isBomb){
-            cell.el.style.backgroundColor = 'rgb(209, 209, 209)';
-            if (cell.close_Bomb != 0) {cell.el.textContent = cell.close_Bomb};
+
+      // Заполнение поля
+      if (isFirstClick){isFirstClick = false;
+        //Опрелеление мин
+        const mine_coords = [];
+        const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        // const count_mine = mine_coords.length;
+        const N = 22; // количество мин на поле
+
+        while (mine_coords.length < N) {
+          const x = line[Math.floor(Math.random() * line.length)];
+          const y = line[Math.floor(Math.random() * line.length)];
+
+          // Проверяем, что такой пары ещё нет в массиве и это не первая клетка
+          const isDuplicate = mine_coords.some( ([mx, my]) => mx === x && my === y );
+          const isForbidden = (x === row && y === col);
+
+          if (!isDuplicate &&  !isForbidden) {
+              mine_coords.push([x, y]);
           }
+          
         }
-    }
-    // board[0][0].el.style.backgroundColor = 'red';
+        // Помещение бомб на экран 
+        for (const [x, y] of mine_coords) {
+          const cell = board[x][y];
+          cell.isBomb = true;
+          cell.el.style.backgroundColor = 'rgb(209, 209, 209)';
+          cell.el.textContent = '💣';
+        }
+        
+        //Задаем цифры
+        for (let i = 0; i < 12; i++){
+            for (let j = 0; j < 12; j++){
+              count_close_bombs(i, j);
+
+              const cell = board[i][j];
+              if (!cell.isBomb){
+                cell.el.style.backgroundColor = 'rgb(209, 209, 209)';
+                if (cell.close_Bomb != 0) {cell.el.textContent = cell.close_Bomb};
+              }
+            }
+        }
+        // board[0][0].el.style.backgroundColor = 'red';
+      }
+    });
 
 
 
