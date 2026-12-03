@@ -35,7 +35,20 @@
 
       board[x][y].close_Bomb = count;
   }
-    
+    function openCell(x, y) {
+      const cell = board[x][y];
+      if (cell.isOpen) return;
+      cell.isOpen = true;
+
+      cell.el.style.backgroundColor = 'lightgray';
+      if (cell.isBomb) {
+          cell.el.textContent = '💣';
+      } else if (cell.close_Bomb > 0) {
+          cell.el.textContent = cell.close_Bomb;
+      }
+  }  
+
+    const N = 22; // количество мин на поле
     let isFirstClick = true;
     const field = document.getElementById('field') // <-- do not forget its a link
     const board = []
@@ -51,7 +64,7 @@
 
           //СОздать объект, потом свзать его с сылкой и добавитть в массив
           const Cell_ob = {
-            isOpen: true,
+            isOpen: false,
             isBomb: false,
             close_Bomb: 0,
             isFlag: false
@@ -75,18 +88,13 @@
       let col = event.target.dataset.col;
       row = parseInt(row);
       col = parseInt(col);
-      board[row][col].isOpen = true;
-      // console.log(`Клик на клетку: строка ${row}, столбец ${col}`);
-    
-
-
+  
       // Заполнение поля
       if (isFirstClick){isFirstClick = false;
         //Опрелеление мин
         const mine_coords = [];
         const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
         // const count_mine = mine_coords.length;
-        const N = 22; // количество мин на поле
 
         while (mine_coords.length < N) {
           const x = line[Math.floor(Math.random() * line.length)];
@@ -101,12 +109,10 @@
           }
           
         }
-        // Помещение бомб на экран 
+        // Помещение бомб
         for (const [x, y] of mine_coords) {
           const cell = board[x][y];
           cell.isBomb = true;
-          cell.el.style.backgroundColor = 'rgb(209, 209, 209)';
-          cell.el.textContent = '💣';
         }
         
         //Задаем цифры
@@ -115,14 +121,12 @@
               count_close_bombs(i, j);
 
               const cell = board[i][j];
-              if (!cell.isBomb){
-                cell.el.style.backgroundColor = 'rgb(209, 209, 209)';
-                if (cell.close_Bomb != 0) {cell.el.textContent = cell.close_Bomb};
-              }
             }
         }
         // board[0][0].el.style.backgroundColor = 'red';
       }
+
+      openCell(row, col);
     });
 
 
