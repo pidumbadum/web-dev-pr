@@ -50,7 +50,7 @@
     function openRecursive(x, y) {
       const cell = board[x][y];
       // Если клетка уже открыта или это мина — выходим
-      if (cell.isOpen || cell.isBomb) return;
+      if (cell.isOpen || cell.isFlag) return;
 
       openCell(x, y);
 
@@ -66,7 +66,17 @@
                   if (nx >= 0 && nx < 12 && ny >= 0 && ny < 12) {
                       openRecursive(nx, ny);
                   }}}}}
-    
+    function toggleFlag(x, y) {
+      const cell = board[x][y];
+      if (cell.isOpen) return;
+      cell.isFlag = !cell.isFlag;
+
+      if (cell.isFlag) {
+            cell.el.textContent = '🚩';
+        } else {
+            cell.el.textContent = '';
+        }
+    }
                   
     const N = 22; // количество мин на поле
     let isFirstClick = true;
@@ -101,6 +111,7 @@
 
           new_cell.dataset.row = i;
           new_cell.dataset.col = j;
+          new_cell.tabIndex = 0;
         }
     } 
 
@@ -149,8 +160,29 @@
       
       openRecursive(row, col);
     });
+    field.addEventListener('contextmenu', function(event) {
+    event.preventDefault();
 
+    const row = parseInt(event.target.dataset.row);
+    const col = parseInt(event.target.dataset.col);
+    if (isNaN(row) || isNaN(col)) return;
 
+    toggleFlag(row, col);
+
+});
+      document.addEventListener('keydown', function(event) {
+      if (!event.ctrlKey) return;
+      if (event.code !== 'Space' && event.code !== 'Enter') return;
+
+      event.preventDefault();
+      const target = document.activeElement;
+      if (!target || !target.dataset || target.dataset.row === undefined) return;
+
+      const row = parseInt(target.dataset.row);
+      const col = parseInt(target.dataset.col);
+
+      toggleFlag(row, col);
+  });
 
     // Лучший результат с точки зрения оптимизации получилось добиться 
     //    сбр мнений о причинах задежки, проверка решений при небольших измеений
