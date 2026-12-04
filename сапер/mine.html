@@ -47,9 +47,30 @@
           cell.el.textContent = cell.close_Bomb;
       }
   }  
+    function openRecursive(x, y) {
+      const cell = board[x][y];
+      // Если клетка уже открыта или это мина — выходим
+      if (cell.isOpen || cell.isBomb) return;
 
+      openCell(x, y);
+
+      if (cell.close_Bomb === 0) {
+          for (let dx = -1; dx <= 1; dx++) {
+              for (let dy = -1; dy <= 1; dy++) {
+                  if (dx === 0 && dy === 0) continue;
+
+                  const nx = x + dx;
+                  const ny = y + dy;
+
+                  // Проверяем, что сосед в пределах поля
+                  if (nx >= 0 && nx < 12 && ny >= 0 && ny < 12) {
+                      openRecursive(nx, ny);
+                  }}}}}
+    
+                  
     const N = 22; // количество мин на поле
     let isFirstClick = true;
+    
     const field = document.getElementById('field') // <-- do not forget its a link
     const board = []
 
@@ -125,8 +146,8 @@
         }
         // board[0][0].el.style.backgroundColor = 'red';
       }
-
-      openCell(row, col);
+      
+      openRecursive(row, col);
     });
 
 
