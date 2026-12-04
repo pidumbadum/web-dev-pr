@@ -27,3 +27,7 @@ body {
     text-align: center; 
     color: rgb(146, 0, 0);
 }
+.cell:focus {
+    outline: 2px solid #88fe00;
+    outline-offset: -2px;
+}

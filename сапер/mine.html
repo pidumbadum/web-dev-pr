@@ -49,7 +49,7 @@
   }  
     function openRecursive(x, y) {
       const cell = board[x][y];
-      // Если клетка уже открыта или это мина — выходим
+      // Если клетка уже открыта или это мина выходим
       if (cell.isOpen || cell.isFlag) return;
 
       openCell(x, y);
@@ -161,29 +161,59 @@
       openRecursive(row, col);
     });
     field.addEventListener('contextmenu', function(event) {
-    event.preventDefault();
-
-    const row = parseInt(event.target.dataset.row);
-    const col = parseInt(event.target.dataset.col);
-    if (isNaN(row) || isNaN(col)) return;
-
-    toggleFlag(row, col);
-
-});
-      document.addEventListener('keydown', function(event) {
-      if (!event.ctrlKey) return;
-      if (event.code !== 'Space' && event.code !== 'Enter') return;
-
+      //РАЗМЕЩЕНИЕ ФЛАГА ПРАВОЙ КНОПКОЙ
       event.preventDefault();
+
+      const row = parseInt(event.target.dataset.row);
+      const col = parseInt(event.target.dataset.col);
+      if (isNaN(row) || isNaN(col)) return;
+
+      toggleFlag(row, col);
+
+    });
+    document.addEventListener('keydown', function(event) {
       const target = document.activeElement;
       if (!target || !target.dataset || target.dataset.row === undefined) return;
 
       const row = parseInt(target.dataset.row);
       const col = parseInt(target.dataset.col);
+      //ПЕРМЕЩЕНИЕ СТРЕЛКАМИ 
+      let nx = row;
+      let ny = col;
+      let isArrow = true;
 
-      toggleFlag(row, col);
-  });
+      switch (event.code) {
+          case 'ArrowUp':    nx = row - 1; break;
+          case 'ArrowDown':  nx = row + 1; break;
+          case 'ArrowLeft':  ny = col - 1; break;
+          case 'ArrowRight': ny = col + 1; break;
+          default: isArrow = false;
+      }
 
+      if (isArrow) {
+          event.preventDefault();
+          if (nx >= 0 && nx < 12 && ny >= 0 && ny < 12) {
+              board[nx][ny].el.focus();
+          }
+          return;
+      }
+      //РАЗМЕЩЕНИЕ ФЛАГА КТРЛ ЭНТЕР
+      if (event.ctrlKey && (event.code === 'Space' || event.code === 'Enter')) {
+          event.preventDefault();
+          toggleFlag(row, col);
+          return;
+      }
+      //ОТКРЫТИЕ КЛЕТКИ 
+      if (!event.ctrlKey && (event.code === 'Space' || event.code === 'Enter')) {
+          event.preventDefault();
+          if (isFirstClick) {
+              isFirstClick = false;
+              // generateField(row, col); ПОТОМ ДОПИСАТЬ 
+          }
+          openRecursive(row, col);
+      }
+    });
+    
     // Лучший результат с точки зрения оптимизации получилось добиться 
     //    сбр мнений о причинах задежки, проверка решений при небольших измеений
     //    проблоблема может быть в динамическом sql запросе  который при большом количестве запросов может ложить сервер 
