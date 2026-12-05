@@ -77,7 +77,33 @@
             cell.el.textContent = '';
         }
     }
-                  
+    function generateField(firstRow, firstCol) {
+      const mine_coords = [];
+      const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+      while (mine_coords.length < N) {
+          const x = line[Math.floor(Math.random() * line.length)];
+          const y = line[Math.floor(Math.random() * line.length)];
+
+          const isDuplicate = mine_coords.some(([mx, my]) => mx === x && my === y);
+          const isForbidden = (x === firstRow && y === firstCol);
+
+          if (!isDuplicate && !isForbidden) {
+              mine_coords.push([x, y]);
+          }
+      }
+
+      for (const [x, y] of mine_coords) {
+          board[x][y].isBomb = true;
+      }
+
+      for (let i = 0; i < 12; i++) {
+          for (let j = 0; j < 12; j++) {
+              count_close_bombs(i, j);
+          }
+      }
+  }              
+
     const N = 22; // количество мин на поле
     let isFirstClick = true;
     
@@ -116,47 +142,17 @@
     } 
 
     field.addEventListener('click', function(event) {
+      //ПЕРВЫЙ КЛИК МЫШКОЙ
       let row = event.target.dataset.row;
       let col = event.target.dataset.col;
       row = parseInt(row);
       col = parseInt(col);
-  
-      // Заполнение поля
-      if (isFirstClick){isFirstClick = false;
-        //Опрелеление мин
-        const mine_coords = [];
-        const line = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-        // const count_mine = mine_coords.length;
+     if (isNaN(row) || isNaN(col)) return;
 
-        while (mine_coords.length < N) {
-          const x = line[Math.floor(Math.random() * line.length)];
-          const y = line[Math.floor(Math.random() * line.length)];
-
-          // Проверяем, что такой пары ещё нет в массиве и это не первая клетка
-          const isDuplicate = mine_coords.some( ([mx, my]) => mx === x && my === y );
-          const isForbidden = (x === row && y === col);
-
-          if (!isDuplicate &&  !isForbidden) {
-              mine_coords.push([x, y]);
-          }
-          
-        }
-        // Помещение бомб
-        for (const [x, y] of mine_coords) {
-          const cell = board[x][y];
-          cell.isBomb = true;
-        }
-        
-        //Задаем цифры
-        for (let i = 0; i < 12; i++){
-            for (let j = 0; j < 12; j++){
-              count_close_bombs(i, j);
-
-              const cell = board[i][j];
-            }
-        }
-        // board[0][0].el.style.backgroundColor = 'red';
-      }
+    if (isFirstClick) {
+        isFirstClick = false;
+        generateField(row, col);
+    }
       
       openRecursive(row, col);
     });
@@ -208,7 +204,7 @@
           event.preventDefault();
           if (isFirstClick) {
               isFirstClick = false;
-              // generateField(row, col); ПОТОМ ДОПИСАТЬ 
+              generateField(row, col);
           }
           openRecursive(row, col);
       }
