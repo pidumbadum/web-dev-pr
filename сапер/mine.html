@@ -7,6 +7,7 @@
 </head>
 <body>
   <main>
+    <img id="explosion" src="взрыв.gif" alt="Взрыв">
     <div id="field"></div>
     <div id="message"></div>
   </main>
@@ -59,6 +60,14 @@
       if (cell.isBomb) {
           gameOver = true;
           revealAll();
+          
+          const explosion = document.getElementById('explosion');
+          explosion.style.display = 'block';
+          
+          setTimeout(() => {
+              explosion.style.display = 'none';
+          }, 2500);
+          
           showMessage('Вы проиграли!');
           return;
       }
