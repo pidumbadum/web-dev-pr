@@ -8,6 +8,7 @@
 <body>
   <main>
     <div id="field"></div>
+    <div id="message"></div>
   </main>
 
   <script>
@@ -54,6 +55,14 @@
 
       openCell(x, y);
 
+      // Если открыли мину — проигрыш
+      if (cell.isBomb) {
+          gameOver = true;
+          revealAll();
+          showMessage('Вы проиграли!');
+          return;
+      }
+
       if (cell.close_Bomb === 0) {
           for (let dx = -1; dx <= 1; dx++) {
               for (let dy = -1; dy <= 1; dy++) {
@@ -65,8 +74,12 @@
                   // Проверяем, что сосед в пределах поля
                   if (nx >= 0 && nx < 12 && ny >= 0 && ny < 12) {
                       openRecursive(nx, ny);
-                  }}}}}
+                  }}}}
+      // Проверяем победу после каждого открытия
+      checkWin();
+    }
     function toggleFlag(x, y) {
+      if (gameOver) return; // после конца игры флаги не ставим
       const cell = board[x][y];
       if (cell.isOpen) return;
       cell.isFlag = !cell.isFlag;
@@ -102,10 +115,36 @@
               count_close_bombs(i, j);
           }
       }
-  }              
+  }
+    // Открыть всё поле (при проигрыше)
+    function revealAll() {
+      for (let i = 0; i < 12; i++) {
+          for (let j = 0; j < 12; j++) {
+              openCell(i, j);
+          }
+      }
+    }
+    // Проверка победы: открыты все клетки, кроме мин
+    function checkWin() {
+      if (gameOver) return;
+      for (let i = 0; i < 12; i++) {
+          for (let j = 0; j < 12; j++) {
+              const cell = board[i][j];
+              if (!cell.isBomb && !cell.isOpen) return; // ещё есть закрытые безопасные клетки
+          }
+      }
+      gameOver = true;
+      showMessage('Поздравляю с победой!');
+    }
+    // Вывод надписи под полем
+    function showMessage(text) {
+      const msg = document.getElementById('message');
+      if (msg) msg.textContent = text;
+    }
 
     const N = 22; // количество мин на поле
     let isFirstClick = true;
+    let gameOver = false; // флаг завершения игры
     
     const field = document.getElementById('field') // <-- do not forget its a link
     const board = []
@@ -143,6 +182,7 @@
 
     field.addEventListener('click', function(event) {
       //ПЕРВЫЙ КЛИК МЫШКОЙ
+      if (gameOver) return; // после конца игры клики не работают
       let row = event.target.dataset.row;
       let col = event.target.dataset.col;
       row = parseInt(row);
@@ -159,6 +199,7 @@
     field.addEventListener('contextmenu', function(event) {
       //РАЗМЕЩЕНИЕ ФЛАГА ПРАВОЙ КНОПКОЙ
       event.preventDefault();
+      if (gameOver) return;
 
       const row = parseInt(event.target.dataset.row);
       const col = parseInt(event.target.dataset.col);
@@ -196,12 +237,14 @@
       //РАЗМЕЩЕНИЕ ФЛАГА КТРЛ ЭНТЕР
       if (event.ctrlKey && (event.code === 'Space' || event.code === 'Enter')) {
           event.preventDefault();
+          if (gameOver) return;
           toggleFlag(row, col);
           return;
       }
       //ОТКРЫТИЕ КЛЕТКИ 
       if (!event.ctrlKey && (event.code === 'Space' || event.code === 'Enter')) {
           event.preventDefault();
+          if (gameOver) return;
           if (isFirstClick) {
               isFirstClick = false;
               generateField(row, col);
