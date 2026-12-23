@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Пазл</title>
+  <link rel="stylesheet" href="puzzle.css">
+</head>
+<body>
+
+  <h1>Пазл</h1>
+
+  <div class="wrap">
+    <div class="left">
+      <div id="pieces"></div>
+    </div>
+    <div class="right">
+      <div id="board"></div>
+    </div>
+  </div>
+
+  <p id="msg"></p>
+
+  <script>
+    // ПАЗЛ 9x6 = 54 куска
+    //   картинка image.jpg 450x300 — то есть 9*50 на 6*50
+    //   если менять картинку то надо менять и cols/rows/size
+    //   и background-size в css
+    const piecesBox = document.getElementById('pieces');
+    const board = document.getElementById('board');
+    const msg = document.getElementById('msg');
+
+    const cols = 9;
+    const rows = 6;
+    const size = 50;
+    const total = cols * rows;
+
+    let currentPiece = null; // какой кусок сейчас тащим
+
+    function init() {
+      // перемешиваем индексы кусочков
+      //   sort(() => Math.random() - 0.5) — не идеальное перемешивание,
+      //   но для пазла сойдёт (потом можно Fisher-Yates)
+      let arr = [];
+      for (let i = 0; i < total; i++) {
+        arr.push(i);
+      }
+      arr.sort(() => Math.random() - 0.5);
+
+      // создаем сами пазлы и вырезаем нужный кусок картинки через backgroundPosition
+      for (let i = 0; i < arr.length; i++) {
+        const num = arr[i];
+        const piece = document.createElement('div');
+        piece.className = 'piece';
+        piece.draggable = true;
+        piece.dataset.id = num;
+
+        const x = (num % cols) * size;
+        const y = Math.floor(num / cols) * size;
+        piece.style.backgroundPosition = `-${x}px -${y}px`;
+
+        piece.addEventListener('dragstart', function() {
+          currentPiece = this;
+        });
+
+        piecesBox.appendChild(piece);
+      }
+
+      // делаем пустое поле для сборки
+      for (let i = 0; i < total; i++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+
+        cell.addEventListener('dragover', function(e) {
+          e.preventDefault(); // без этого drop не сработает
+          this.classList.add('hover');
+        });
+
+        cell.addEventListener('dragleave', function() {
+          this.classList.remove('hover');
+        });
+
+        cell.addEventListener('drop', function(e) {
+          e.preventDefault();
+          this.classList.remove('hover');
+          if (!currentPiece) return;
+
+          // если ячейка уже занята, кидаем старый кусок обратно влево
+          //   вообще можно было бы меняться местами но так проще
+          if (this.children.length > 0) {
+            piecesBox.appendChild(this.children[0]);
+          }
+
+          this.appendChild(currentPiece);
+          currentPiece = null;
+          checkWin();
+        });
+
+        board.appendChild(cell);
+      }
+    }
+
+    // проверяем, все ли куски стоят на своих местах
+    //   dataset.id — строка, поэтому +item.dataset.id
+    function checkWin() {
+      const cells = board.querySelectorAll('.cell');
+      for (let i = 0; i < cells.length; i++) {
+        const item = cells[i].firstChild;
+        if (!item || +item.dataset.id !== i) {
+          return; // нашли не на месте — выходим, победы нет
+        }
+      }
+      msg.textContent = 'Поздравляем! Пазл собран!';
+    }
+
+    init();
+
+    // Заметки на будущее:
+    //   - на тач-устройствах drag&drop не работает — нужны touchstart/touchmove
+    //     или pointer events. Сейчас на телефоне пазл собрать нельзя
+    //   - если перетащить кусок обратно влево (в #pieces) — не обрабатывается,
+    //     кусок просто остаётся на поле
+    //   - можно добавить таймер и подсчёт ходов
+    //   - после победы куски всё ещё можно двигать — надо бы заблокировать
+    //   - картинка грузится через url("image.jpg") — если файла нет,
+    //     куски будут просто серые квадраты
+    //   - при ресайзе окна размеры не пересчитываются (size = 50 фиксирован)
+
+
+  </script>
+</body>
+</html>
